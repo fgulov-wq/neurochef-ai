@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>НейроШеф — Ресторан дома</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1c1d21;
+      --muted: #6d7885;
+      --accent: #2688eb;
+      --green: #4bb34b;
+      --green-bg: #e8f5e9;
+      --gold-bg: #fff8e6;
+      --border: #e1e3e6;
+      --chip-bg: #f0f2f5;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container { max-width: 600px; margin: 0 auto; padding-bottom: 32px; }
+    .header { text-align: center; margin-bottom: 14px; }
+    .header h1 { margin: 0; font-size: 21px; font-weight: 700; }
+    .header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .tabs {
+      display: flex;
+      background: #e5e8ed;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+    .card-sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+    .chips-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--chip-bg);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.selected {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #216e21;
+      font-weight: 600;
+    }
+    .scan-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .scan-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef5fd;
+      color: var(--accent);
+      border: 1px solid #cce2fa;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .scan-status { font-size: 12px; color: var(--muted); }
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .input-wrapper { position: relative; display: flex; align-items: center; }
+    .prompt-input {
+      width: 100%;
+      padding: 12px 46px 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fafbfc;
+      outline: none;
+    }
+    .prompt-input:focus { border-color: var(--accent); background: #ffffff; }
+    .cam-icon-btn {
+      position: absolute;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 9px;
+      background: #eef5fd;
+      color: var(--accent);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .photo-preview-box {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: #f5f8fc;
+      border: 1px solid #d5e5f7;
+      border-radius: 10px;
+    }
+    .photo-preview-box.visible { display: flex; }
+    .photo-preview-box img {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .photo-preview-info { flex: 1; font-size: 12px; }
+    .photo-remove-btn {
+      background: #ffe8e8;
+      color: #d93025;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .idea-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .idea-chip {
+      background: #f2f4f7;
+      border: none;
+      color: #3f4752;
+      padding: 6px 10px;
+      border-radius: 16px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .time-btn {
+      border: 1.5px solid var(--border);
+      background: #fafbfc;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .time-btn.active { border-color: var(--accent); background: #eef5fd; }
+    .time-main { display: block; font-size: 13px; font-weight: 700; }
+    .time-sub { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .actions-row { display: flex; gap: 8px; margin-top: 14px; }
+    .primary-btn {
+      flex: 2;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.6; }
+    .roulette-btn {
+      flex: 1;
+      background: #fff3e0;
+      color: #c76a00;
+      border: 1px solid #ffd599;
+      border-radius: 12px;
+      padding: 13px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-kitchen-btn {
+      width: 100%;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .result-card { display: none; }
+    .result-card.visible { display: block; }
+    .recipe-text { font-size: 14px; white-space: pre-wrap; margin-top: 10px; }
+    .recipe-footer-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .michelin-btn {
+      flex: 2;
+      background: linear-gradient(135deg, #ffb300, #ff8f00);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn {
+      flex: 1;
+      background: var(--chip-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .michelin-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--gold-bg);
+      border: 1px solid #ffd980;
+      border-radius: 11px;
+      font-size: 13px;
+      color: #5c3c00;
+    }
+    .michelin-box.visible { display: block; }
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .loader.visible { display: block; }
+    .hidden-file { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>НейроШеф — Ресторан дома</h1>
+    <p>Рецепты по фото продуктов и под вашу кухонную технику</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn" id="tabBtnKitchen" onclick="switchTab('kitchen')">1. Моя кухня</button>
+    <button class="tab-btn active" id="tabBtnCook" onclick="switchTab('cook')">2. Что приготовить?</button>
+  </div>
+
+  <!-- ВКЛАДКА 1: МОЯ КУХНЯ -->
+  <div class="tab-panel" id="panelKitchen">
+    <div class="card">
+      <div class="card-title">Техника на кухне</div>
+      <div class="card-sub">Отметьте приборы, которые у вас есть, или сфоткайте их</div>
+      <div class="chips-grid" id="equipmentChips"></div>
+      <div class="scan-box">
+        <button type="button" class="scan-btn" onclick="document.getElementById('eqPhotoInput').click()">
+          📷 Определить технику по фото
+        </button>
+        <input type="file" id="eqPhotoInput" class="hidden-file" accept="image/*" capture="environment" onchange="handleEquipmentPhoto(event)">
+        <span class="scan-status" id="scanStatus">Распознает модель по панели</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Посуда и инвентарь</div>
+      <div class="card-sub">В чём вы обычно готовите</div>
+      <div class="chips-grid" id="cookwareChips"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Базовая полка</div>
+      <div class="card-sub">Продукты и специи, которые есть почти всегда</div>
+      <div class="chips-grid" id="pantryChips"></div>
+    </div>
+
+    <button class="save-kitchen-btn" onclick="saveKitchenAndGo()">Сохранить кухню и перейти к рецептам →</button>
+  </div>
+
+  <!-- ВКЛАДКА 2: ЧТО ПРИГОТОВИТЬ? -->
+  <div class="tab-panel active" id="panelCook">
+    <div class="profile-bar">
+      <span id="profileSummary"><strong>Активный профиль:</strong> не настроен</span>
+      <button class="link-btn" onclick="switchTab('kitchen')">Изменить</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Из чего готовим или что хочется?</div>
+      <div class="card-sub">Напишите продукты, название блюда или нажмите 📷 для фото</div>
+
+      <div class="input-wrapper">
+        <input type="text" id="foodQuery" class="prompt-input" placeholder="Например: курица, рис или плов...">
+        <button type="button" class="cam-icon-btn" title="Сфотографировать продукты" onclick="document.getElementById('foodPhotoInput').click()">📷</button>
+        <input type="file" id="foodPhotoInput" class="hidden-file" accept="image/*" capture="environment" onchange="handleFoodPhoto(event)">
+      </div>
+
+      <div class="photo-preview-box" id="foodPhotoPreview">
+        <img id="foodPreviewImg" src="" alt="Фото продуктов">
+        <div class="photo-preview-info">
+          <strong>Фото прикреплено</strong><br>
+          <span id="foodPhotoSize">Сжато для быстрой отправки</span>
+        </div>
+        <button type="button" class="photo-remove-btn" onclick="clearFoodPhoto()">✕</button>
+      </div>
+
+      <div class="idea-chips">
+        <button type="button" class="idea-chip" onclick="setIdea('Ужин из остатков')">🧊 Ужин из остатков</button>
+        <button type="button" class="idea-chip" onclick="setIdea('Плов с курицей')">🍲 Плов с курицей</button>
+        <button type="button" class="idea-chip" onclick="setIdea('Быстрый завтрак')">🍳 Быстрый завтрак</button>
+        <button type="button" class="idea-chip" onclick="setIdea('Сладкое к чаю')">🧁 Сладкое к чаю</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Сколько есть времени и сил?</div>
+      <div class="card-sub">Шеф подстроит сложность под ваше состояние</div>
+
+      <div class="time-grid">
+        <div class="time-btn" data-val="До 15 мин (Турбо-режим: минимум нарезки, максимум скорости)" onclick="selectTime(this)">
+          <span class="time-main">До 15 мин</span>
+          <span class="time-sub">⚡ Турбо-режим</span>
+        </div>
+        <div class="time-btn active" data-val="До 30 мин (Без суеты: сбалансированный домашний рецепт)" onclick="selectTime(this)">
+          <span class="time-main">До 30 мин</span>
+          <span class="time-sub">👌 Без суеты</span>
+        </div>
+        <div class="time-btn" data-val="До 1 часа (Уютная готовка: можно потомить или запечь)" onclick="selectTime(this)">
+          <span class="time-main">До 1 часа</span>
+          <span class="time-sub">🔥 Уютная готовка</span>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="primary-btn" id="generateBtn" onclick="generateRecipe(false)">Придумать рецепт</button>
+        <button type="button" class="roulette-btn" id="rouletteBtn" onclick="generateRecipe(true)">🎲 Мне лень думать</button>
+      </div>
+    </div>
+
+    <div class="loader" id="loaderBox">
+      👨‍🍳 НейроШеф изучает продукты и подбирает режим техники...
+    </div>
+
+    <div class="card result-card" id="resultCard">
+      <div class="card-title">Рецепт от НейроШефа</div>
+      <div class="card-sub" id="resultSub">Под вашу технику</div>
+      <div class="recipe-text" id="recipeOutput"></div>
+
+      <div class="michelin-box" id="michelinBox">
+        <strong>✨ Секрет уровня Мишлен:</strong>
+        <div id="michelinText" style="margin-top: 4px;"></div>
+      </div>
+
+      <div class="recipe-footer-actions">
+        <button type="button" class="michelin-btn" id="michelinBtn" onclick="getMichelinTip()">✨ Мишленовская фишка</button>
+        <button type="button" class="copy-btn" id="copyBtn" onclick="copyRecipe()">📋 Скопировать</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  // 1. Универсальная инициализация VK Mini Apps по трем каналам
+  (function initVK() {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.VKWebAppInit === "function") {
+        window.AndroidBridge.VKWebAppInit("{}");
+      }
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.VKWebAppInit) {
+        window.webkit.messageHandlers.VKWebAppInit.postMessage({});
+      }
+      if (window.parent) {
+        window.parent.postMessage({ handler: "VKWebAppInit", params: {} }, "*");
+      }
+    } catch (e) {
+      console.log("VK init fallback:", e);
+    }
+  })();
+
+  // 2. Безопасный адрес бэкенда Yandex Cloud Functions
+  const FUNC_HOST = "functions.yandexcloud.net";
+  const FUNC_ID = "d4e0fj4qfhmt80m87oko";
+  const API_ENDPOINT = "https://" + FUNC_HOST + "/" + FUNC_ID;
+
+  // 3. Справочники кухни
+  const DEFAULT_EQUIPMENT = [
+    "Газовая плита", "Электрическая плита", "Индукционная плита",
+    "Духовка", "Аэрогриль", "Мультиварка", "Микроволновка",
+    "Погружной блендер", "Тостер", "Гриль-пресс"
+  ];
+
+  const DEFAULT_COOKWARE = [
+    "Сковорода антипригарная", "Чугунная сковорода", "Кастрюля",
+    "Форма для запекания", "Сотейник", "Дуршлаг", "Терка"
+  ];
+
+  const DEFAULT_PANTRY = [
+    "Подсолнечное масло", "Сливочное масло", "Оливковое масло",
+    "Соль и перец", "Чеснок", "Лук репчатый", "Рис",
+    "Гречка", "Макароны", "Мука", "Яйца", "Соевый соус"
+  ];
+
+  let state = {
+    equipment: ["Мультиварка"],
+    cookware: ["Сковорода антипригарная", "Кастрюля"],
+    pantry: ["Подсолнечное масло", "Соль и перец", "Чеснок"],
+    selectedTime: "До 30 мин (Без суеты: сбалансированный домашний рецепт)",
+    foodImageBase64: null,
+    currentRecipe: "",
+    currentMichelin: ""
+  };
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem("neurochef_profile_v2");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.equipment)) state.equipment = parsed.equipment;
+        if (Array.isArray(parsed.cookware)) state.cookware = parsed.cookware;
+        if (Array.isArray(parsed.pantry)) state.pantry = parsed.pantry;
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem("neurochef_profile_v2", JSON.stringify({
+        equipment: state.equipment,
+        cookware: state.cookware,
+        pantry: state.pantry
+      }));
+    } catch (e) {}
+    updateProfileSummary();
+  }
+
+  function renderChips(containerId, itemsList, stateKey) {
+    const box = document.getElementById(containerId);
+    box.innerHTML = "";
+    const allItems = Array.from(new Set([...itemsList, ...state[stateKey]]));
+
+    allItems.forEach(item => {
+      const chip = document.createElement("div");
+      chip.className = "chip" + (state[stateKey].includes(item) ? " selected" : "");
+      chip.textContent = item;
+      chip.onclick = () => {
+        if (state[stateKey].includes(item)) {
+          state[stateKey] = state[stateKey].filter(x => x !== item);
+        } else {
+          state[stateKey].push(item);
+        }
+        saveState();
+        renderChips(containerId, itemsList, stateKey);
+      };
+      box.appendChild(chip);
+    });
+  }
+
+  function updateProfileSummary() {
+    const el = document.getElementById("profileSummary");
+    el.innerHTML = "<strong>Активный профиль:</strong> Приборов: " + state.equipment.length +
+      ", посуды: " + state.cookware.length + ", база: " + state.pantry.length;
+  }
+
+  function switchTab(tabName) {
+    document.getElementById("tabBtnKitchen").classList.toggle("active", tabName === "kitchen");
+    document.getElementById("tabBtnCook").classList.toggle("active", tabName === "cook");
+    document.getElementById("panelKitchen").classList.toggle("active", tabName === "kitchen");
+    document.getElementById("panelCook").classList.toggle("active", tabName === "cook");
+  }
+
+  function saveKitchenAndGo() {
+    saveState();
+    switchTab("cook");
+  }
+
+  function setIdea(text) {
+    document.getElementById("foodQuery").value = text;
+  }
+
+  function selectTime(el) {
+    document.querySelectorAll(".time-btn").forEach(btn => btn.classList.remove("active"));
+    el.classList.add("active");
+    state.selectedTime = el.getAttribute("data-val");
+  }
+
+  // 4. Сжатие изображений через Canvas (до 1024px, JPEG 0.78)
+  function compressImage(file, maxSide, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Обработка фото продуктов во вкладке 2
+  async function handleFoodPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const base64 = await compressImage(file, 1024, 0.78);
+      state.foodImageBase64 = base64;
+      document.getElementById("foodPreviewImg").src = base64;
+      const kb = Math.round((base64.length * 3) / 4 / 1024);
+      document.getElementById("foodPhotoSize").textContent = "Готово к отправке (~" + kb + " КБ)";
+      document.getElementById("foodPhotoPreview").classList.add("visible");
+    } catch (err) {
+      alert("Не удалось обработать фото. Попробуйте другой снимок.");
+    }
+  }
+
+  function clearFoodPhoto() {
+    state.foodImageBase64 = null;
+    document.getElementById("foodPhotoInput").value = "";
+    document.getElementById("foodPhotoPreview").classList.remove("visible");
+  }
+
+  // Обработка фото техники во вкладке 1
+  async function handleEquipmentPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById("scanStatus");
+    statusEl.textContent = "⏳ Распознаю прибор...";
+
+    try {
+      const base64 = await compressImage(file, 900, 0.75);
+      const response = await fetch(API_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "scan_equipment",
+          image_base64: base64
+        })
+      });
+      const data = await response.json();
+      if (data.equipment_name) {
+        const name = data.equipment_name.replace(/[.«»"]/g, "").trim();
+        if (!state.equipment.includes(name)) {
+          state.equipment.push(name);
+          saveState();
+          renderChips("equipmentChips", DEFAULT_EQUIPMENT, "equipment");
+        }
+        statusEl.textContent = "✅ Добавлено: " + name;
+      } else {
+        statusEl.textContent = "Не удалось распознать, отметьте вручную";
+      }
+    } catch (e) {
+      statusEl.textContent = "Ошибка связи при сканировании";
+    } finally {
+      event.target.value = "";
+    }
+  }
+
+  // 5. Генерация основного рецепта
+  async function generateRecipe(isRoulette) {
+    const queryInput = document.getElementById("foodQuery");
+    const userQuery = isRoulette ? "" : queryInput.value.trim();
+
+    if (!isRoulette && !userQuery && !state.foodImageBase64) {
+      alert("Напишите продукты, название блюда, добавьте фото или нажмите «🎲 Мне лень думать»!");
+      return;
+    }
+
+    const genBtn = document.getElementById("generateBtn");
+    const roulBtn = document.getElementById("rouletteBtn");
+    const loader = document.getElementById("loaderBox");
+    const resCard = document.getElementById("resultCard");
+    const michelinBox = document.getElementById("michelinBox");
+    const michelinBtn = document.getElementById("michelinBtn");
+
+    genBtn.disabled = true;
+    roulBtn.disabled = true;
+    loader.classList.add("visible");
+    resCard.classList.remove("visible");
+    michelinBox.classList.remove("visible");
+    michelinBtn.disabled = false;
+    michelinBtn.textContent = "✨ Мишленовская фишка";
+    state.currentMichelin = "";
+
+    const fullEquipment = [
+      ...state.equipment,
+      ...(state.cookware.length ? ["Посуда: " + state.cookware.join(", ")] : []),
+      ...(state.pantry.length ? ["База на полке: " + state.pantry.join(", ")] : [])
+    ];
+
+    try {
+      const response = await fetch(API_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "recipe",
+          query: userQuery,
+          image_base64: isRoulette ? null : state.foodImageBase64,
+          time: state.selectedTime,
+          equipment: fullEquipment
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.recipe) {
+        throw new Error(data.error || "Ошибка сервера");
+      }
+
+      state.currentRecipe = data.recipe;
+      document.getElementById("recipeOutput").textContent = data.recipe;
+      document.getElementById("resultSub").textContent = state.equipment.length
+        ? "Учтено: " + state.equipment.join(", ")
+        : "Базовая кухня";
+      resCard.classList.add("visible");
+      resCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      alert("Не удалось получить рецепт: " + err.message);
+    } finally {
+      genBtn.disabled = false;
+      roulBtn.disabled = false;
+      loader.classList.remove("visible");
+    }
+  }
+  // 6. Скрытая «Мишленовская фишка»
+  async function getMichelinTip() {
+    if (!state.currentRecipe) return;
+    const btn = document.getElementById("michelinBtn");
+    const box = document.getElementById("michelinBox");
+    const textEl = document.getElementById("michelinText");
+
+    btn.disabled = true;
+    btn.textContent = "⏳ Шеф придумывает фишку...";
+
+    try {
+      const response = await fetch(API_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "michelin",
+          recipe_text: state.currentRecipe
+        })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.michelin_tip) {
+        throw new Error(data.error || "Ошибка получения лайфхака");
+      }
+      state.currentMichelin = data.michelin_tip;
+      textEl.textContent = data.michelin_tip;
+      box.classList.add("visible");
+      btn.textContent = "✨ Фишка открыта";
+    } catch (err) {
+      alert("Ошибка: " + err.message);
+      btn.disabled = false;
+      btn.textContent = "✨ Мишленовская фишка";
+    }
+  }
+
+  // 7. Копирование рецепта
+  function copyRecipe() {
+    if (!state.currentRecipe) return;
+    let textToCopy = state.currentRecipe;
+    if (state.currentMichelin) {
+      textToCopy += "\n\n✨ Мишленовская фишка от НейроШефа:\n" + state.currentMichelin;
+    }
+
+    const copyBtn = document.getElementById("copyBtn");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        copyBtn.textContent = "✅ Скопировано!";
+        setTimeout(() => { copyBtn.textContent = "📋 Скопировать"; }, 2000);
+      });
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = textToCopy;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      copyBtn.textContent = "✅ Скопировано!";
+      setTimeout(() => { copyBtn.textContent = "📋 Скопировать"; }, 2000);
+    }
+  }
+
+  // Инициализация интерфейса при загрузке
+  loadState();
+  renderChips("equipmentChips", DEFAULT_EQUIPMENT, "equipment");
+  renderChips("cookwareChips", DEFAULT_COOKWARE, "cookware");
+  renderChips("pantryChips", DEFAULT_PANTRY, "pantry");
+  updateProfileSummary();
+</script>
+
+</body>
+</html>
