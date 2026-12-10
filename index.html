@@ -418,7 +418,7 @@
 <script>
   // 1. Универсальная инициализация VK Mini Apps по трем каналам
   (function initVK() {
-    try {
+       try {
       if (window.AndroidBridge && typeof window.AndroidBridge.VKWebAppInit === "function") {
         window.AndroidBridge.VKWebAppInit("{}");
       }
@@ -426,6 +426,7 @@
         window.webkit.messageHandlers.VKWebAppInit.postMessage({});
       }
       if (window.parent) {
+        window.parent.postMessage({ type: "VKWebAppInit", data: {} }, "*");
         window.parent.postMessage({ handler: "VKWebAppInit", params: {} }, "*");
       }
     } catch (e) {
