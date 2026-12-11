@@ -25,9 +25,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
     }
-    .container { max-width: 600px; margin: 0 auto; padding-bottom: 32px; }
+    .container { max-width: 600px; margin: 0 auto; padding-bottom: 36px; }
     .header { text-align: center; margin-bottom: 14px; }
     .header h1 { margin: 0; font-size: 21px; font-weight: 700; }
     .header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
@@ -240,7 +240,27 @@
     }
     .result-card { display: none; }
     .result-card.visible { display: block; }
-    .recipe-text { font-size: 14px; white-space: pre-wrap; margin-top: 10px; }
+    /* Красивое форматирование рецепта вместо сырого текста */
+    .recipe-formatted {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text);
+      margin-top: 12px;
+    }
+    .recipe-formatted p { margin: 0 0 10px; }
+    .recipe-formatted h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111;
+      margin: 14px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #f0f2f5;
+    }
+    .recipe-formatted ul, .recipe-formatted ol {
+      margin: 6px 0 12px;
+      padding-left: 20px;
+    }
+    .recipe-formatted li { margin-bottom: 6px; }
     .recipe-footer-actions {
       display: flex;
       gap: 8px;
@@ -273,11 +293,12 @@
     .michelin-box {
       display: none;
       margin-top: 12px;
-      padding: 12px;
+      padding: 12px 14px;
       background: var(--gold-bg);
       border: 1px solid #ffd980;
       border-radius: 11px;
-      font-size: 13px;
+      font-size: 13.5px;
+      line-height: 1.5;
       color: #5c3c00;
     }
     .michelin-box.visible { display: block; }
@@ -301,12 +322,12 @@
   </div>
 
   <div class="tabs">
-    <button class="tab-btn" id="tabBtnKitchen" onclick="switchTab('kitchen')">1. Моя кухня</button>
-    <button class="tab-btn active" id="tabBtnCook" onclick="switchTab('cook')">2. Что приготовить?</button>
+    <button class="tab-btn active" id="tabBtnKitchen" onclick="switchTab('kitchen')">1. Моя кухня</button>
+    <button class="tab-btn" id="tabBtnCook" onclick="switchTab('cook')">2. Что приготовить?</button>
   </div>
 
   <!-- ВКЛАДКА 1: МОЯ КУХНЯ -->
-  <div class="tab-panel" id="panelKitchen">
+  <div class="tab-panel active" id="panelKitchen">
     <div class="card">
       <div class="card-title">Техника на кухне</div>
       <div class="card-sub">Отметьте приборы, которые у вас есть, или сфоткайте их</div>
@@ -336,7 +357,7 @@
   </div>
 
   <!-- ВКЛАДКА 2: ЧТО ПРИГОТОВИТЬ? -->
-  <div class="tab-panel active" id="panelCook">
+  <div class="tab-panel" id="panelCook">
     <div class="profile-bar">
       <span id="profileSummary"><strong>Активный профиль:</strong> не настроен</span>
       <button class="link-btn" onclick="switchTab('kitchen')">Изменить</button>
@@ -416,16 +437,19 @@
   </div>
 </div>
 <script>
-  // 1. Универсальная инициализация VK Mini Apps по трем каналам
+  // 1. Инициализация VK Mini Apps (десктопный iframe + Android + iOS)
   (function initVK() {
-       try {
+    try {
+      if (window.vkBridge && typeof window.vkBridge.send === "function") {
+        window.vkBridge.send("VKWebAppInit");
+      }
       if (window.AndroidBridge && typeof window.AndroidBridge.VKWebAppInit === "function") {
         window.AndroidBridge.VKWebAppInit("{}");
       }
       if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.VKWebAppInit) {
         window.webkit.messageHandlers.VKWebAppInit.postMessage({});
       }
-      if (window.parent) {
+      if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: "VKWebAppInit", data: {} }, "*");
         window.parent.postMessage({ handler: "VKWebAppInit", params: {} }, "*");
       }
@@ -434,7 +458,7 @@
     }
   })();
 
-  // 2. Безопасный адрес бэкенда Yandex Cloud Functions
+  // 2. Адрес бэкенда Yandex Cloud Functions
   const FUNC_HOST = "functions.yandexcloud.net";
   const FUNC_ID = "d4e0fj4qfhmt80m87oko";
   const API_ENDPOINT = "https://" + FUNC_HOST + "/" + FUNC_ID;
@@ -540,7 +564,7 @@
     state.selectedTime = el.getAttribute("data-val");
   }
 
-  // 4. Сжатие изображений через Canvas (до 1024px, JPEG 0.78)
+  // 4. Сжатие изображений через Canvas
   function compressImage(file, maxSide, quality) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -573,7 +597,6 @@
     });
   }
 
-  // Обработка фото продуктов во вкладке 2
   async function handleFoodPhoto(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -595,7 +618,6 @@
     document.getElementById("foodPhotoPreview").classList.remove("visible");
   }
 
-  // Обработка фото техники во вкладке 1
   async function handleEquipmentPhoto(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -614,7 +636,7 @@
       });
       const data = await response.json();
       if (data.equipment_name) {
-        const name = data.equipment_name.replace(/[.«»"]/g, "").trim();
+        const name = data.equipment_name.replace(/[.«»"*]/g, "").trim();
         if (!state.equipment.includes(name)) {
           state.equipment.push(name);
           saveState();
@@ -630,8 +652,62 @@
       event.target.value = "";
     }
   }
+  // 5. Превращение текста нейросети в аккуратную HTML-вёрстку без звёздочек
+  function formatRecipeHTML(rawText) {
+    if (!rawText) return "";
+    let safe = rawText
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
 
-  // 5. Генерация основного рецепта
+    const lines = safe.split("\n");
+    let html = "";
+    let inUl = false;
+    let inOl = false;
+
+    function closeLists() {
+      if (inUl) { html += "</ul>"; inUl = false; }
+      if (inOl) { html += "</ol>"; inOl = false; }
+    }
+
+    function inlineFormat(str) {
+      return str
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>");
+    }
+
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        closeLists();
+        return;
+      }
+
+      if (trimmed.startsWith("### ") || trimmed.startsWith("## ") || (idx === 0 && trimmed.startsWith("**"))) {
+        closeLists();
+        const cleanTitle = trimmed.replace(/^#+\s*/, "").replace(/\*\*/g, "");
+        html += "<h3>" + cleanTitle + "</h3>";
+      } else if (/^[-•*]\s+/.test(trimmed)) {
+        if (inOl) { html += "</ol>"; inOl = false; }
+        if (!inUl) { html += "<ul>"; inUl = true; }
+        const itemText = trimmed.replace(/^[-•*]\s+/, "");
+        html += "<li>" + inlineFormat(itemText) + "</li>";
+      } else if (/^\d+\.\s+/.test(trimmed)) {
+        if (inUl) { html += "</ul>"; inUl = false; }
+        if (!inOl) { html += "<ol>"; inOl = true; }
+        const stepText = trimmed.replace(/^\d+\.\s+/, "");
+        html += "<li>" + inlineFormat(stepText) + "</li>";
+      } else {
+        closeLists();
+        html += "<p>" + inlineFormat(trimmed) + "</p>";
+      }
+    });
+
+    closeLists();
+    return html;
+  }
+
+  // 6. Генерация основного рецепта
   async function generateRecipe(isRoulette) {
     const queryInput = document.getElementById("foodQuery");
     const userQuery = isRoulette ? "" : queryInput.value.trim();
@@ -647,6 +723,7 @@
     const resCard = document.getElementById("resultCard");
     const michelinBox = document.getElementById("michelinBox");
     const michelinBtn = document.getElementById("michelinBtn");
+    const outputEl = document.getElementById("recipeOutput");
 
     genBtn.disabled = true;
     roulBtn.disabled = true;
@@ -682,7 +759,8 @@
       }
 
       state.currentRecipe = data.recipe;
-      document.getElementById("recipeOutput").textContent = data.recipe;
+      outputEl.className = "recipe-formatted";
+      outputEl.innerHTML = formatRecipeHTML(data.recipe);
       document.getElementById("resultSub").textContent = state.equipment.length
         ? "Учтено: " + state.equipment.join(", ")
         : "Базовая кухня";
@@ -696,7 +774,8 @@
       loader.classList.remove("visible");
     }
   }
-  // 6. Скрытая «Мишленовская фишка»
+
+  // 7. Скрытая «Мишленовская фишка»
   async function getMichelinTip() {
     if (!state.currentRecipe) return;
     const btn = document.getElementById("michelinBtn");
@@ -720,7 +799,7 @@
         throw new Error(data.error || "Ошибка получения лайфхака");
       }
       state.currentMichelin = data.michelin_tip;
-      textEl.textContent = data.michelin_tip;
+      textEl.innerHTML = formatRecipeHTML(data.michelin_tip);
       box.classList.add("visible");
       btn.textContent = "✨ Фишка открыта";
     } catch (err) {
@@ -730,23 +809,24 @@
     }
   }
 
-  // 7. Копирование рецепта
+  // 8. Копирование чистого текста рецепта без символов разметки
   function copyRecipe() {
     if (!state.currentRecipe) return;
-    let textToCopy = state.currentRecipe;
+    let cleanText = state.currentRecipe.replace(/\*\*/g, "").replace(/^#+\s*/gm, "");
     if (state.currentMichelin) {
-      textToCopy += "\n\n✨ Мишленовская фишка от НейроШефа:\n" + state.currentMichelin;
+      const cleanTip = state.currentMichelin.replace(/\*\*/g, "");
+      cleanText += "\n\n✨ Мишленовская фишка от НейроШефа:\n" + cleanTip;
     }
 
     const copyBtn = document.getElementById("copyBtn");
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(textToCopy).then(() => {
+      navigator.clipboard.writeText(cleanText).then(() => {
         copyBtn.textContent = "✅ Скопировано!";
         setTimeout(() => { copyBtn.textContent = "📋 Скопировать"; }, 2000);
       });
     } else {
       const ta = document.createElement("textarea");
-      ta.value = textToCopy;
+      ta.value = cleanText;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand("copy");
@@ -756,7 +836,7 @@
     }
   }
 
-  // Инициализация интерфейса при загрузке
+  // Запуск интерфейса
   loadState();
   renderChips("equipmentChips", DEFAULT_EQUIPMENT, "equipment");
   renderChips("cookwareChips", DEFAULT_COOKWARE, "cookware");
