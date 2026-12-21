@@ -466,21 +466,17 @@
     } catch (e) {}
   })();
 
-  const FUNC_HOST = "functions.yandexcloud.net";
-  const FUNC_ID = "d4e0fj4qfhmt80m87oko";
-  const API_ENDPOINT = "https://" + FUNC_HOST + "/" + FUNC_ID;
+  const API_ENDPOINT = "https://" + "functions.yandexcloud.net/" + "d4e0fj4qfhmt80m87oko";
 
   const DEFAULT_EQUIPMENT = [
     "Газовая плита", "Электрическая плита", "Индукционная плита",
     "Духовка", "Аэрогриль", "Мультиварка", "Микроволновка",
     "Погружной блендер", "Тостер", "Гриль-пресс"
   ];
-
   const DEFAULT_COOKWARE = [
     "Сковорода антипригарная", "Чугунная сковорода", "Кастрюля",
     "Форма для запекания", "Сотейник", "Дуршлаг", "Терка"
   ];
-
   const DEFAULT_PANTRY = [
     "Подсолнечное масло", "Сливочное масло", "Оливковое масло",
     "Соль и перец", "Чеснок", "Лук репчатый", "Рис",
@@ -499,12 +495,11 @@
 
   function loadState() {
     try {
-      const saved = localStorage.getItem("neurochef_profile_v2");
+      const saved = JSON.parse(localStorage.getItem("neurochef_profile_v2") || "null");
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed.equipment)) state.equipment = parsed.equipment;
-        if (Array.isArray(parsed.cookware)) state.cookware = parsed.cookware;
-        if (Array.isArray(parsed.pantry)) state.pantry = parsed.pantry;
+        if (Array.isArray(saved.equipment)) state.equipment = saved.equipment;
+        if (Array.isArray(saved.cookware)) state.cookware = saved.cookware;
+        if (Array.isArray(saved.pantry)) state.pantry = saved.pantry;
       }
     } catch (e) {}
   }
@@ -522,18 +517,16 @@
 
   function renderChips(containerId, itemsList, stateKey) {
     const box = document.getElementById(containerId);
+    if (!box) return;
     box.innerHTML = "";
-    const allItems = Array.from(new Set([...itemsList, ...state[stateKey]]));
-    allItems.forEach(item => {
+    Array.from(new Set([...itemsList, ...state[stateKey]])).forEach(function (item) {
       const chip = document.createElement("div");
       chip.className = "chip" + (state[stateKey].includes(item) ? " selected" : "");
       chip.textContent = item;
-      chip.onclick = () => {
-        if (state[stateKey].includes(item)) {
-          state[stateKey] = state[stateKey].filter(x => x !== item);
-        } else {
-          state[stateKey].push(item);
-        }
+      chip.onclick = function () {
+        state[stateKey] = state[stateKey].includes(item)
+          ? state[stateKey].filter(function (x) { return x !== item; })
+          : state[stateKey].concat([item]);
         saveState();
         renderChips(containerId, itemsList, stateKey);
       };
@@ -543,8 +536,10 @@
 
   function updateProfileSummary() {
     const el = document.getElementById("profileSummary");
-    el.innerHTML = "<strong>Профиль:</strong> Приборов: " + state.equipment.length +
-      ", посуды: " + state.cookware.length + ", база: " + state.pantry.length;
+    if (el) {
+      el.innerHTML = "<strong>Профиль:</strong> Приборов: " + state.equipment.length +
+        ", посуды: " + state.cookware.length + ", база: " + state.pantry.length;
+    }
   }
 
   function switchTab(tabName) {
@@ -564,19 +559,20 @@
   }
 
   function selectTime(el) {
-    document.querySelectorAll(".time-btn").forEach(btn => btn.classList.remove("active"));
+    document.querySelectorAll(".time-btn").forEach(function (btn) {
+      btn.classList.remove("active");
+    });
     el.classList.add("active");
     state.selectedTime = el.getAttribute("data-val");
   }
-
   function compressImage(file, maxSide, quality) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          let w = img.width;
-          let h = img.height;
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var img = new Image();
+        img.onload = function () {
+          var w = img.width;
+          var h = img.height;
           if (w > maxSide || h > maxSide) {
             if (w > h) {
               h = Math.round((h * maxSide) / w);
@@ -586,11 +582,10 @@
               h = maxSide;
             }
           }
-          const canvas = document.createElement("canvas");
+          var canvas = document.createElement("canvas");
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
           resolve(canvas.toDataURL("image/jpeg", quality));
         };
         img.onerror = reject;
@@ -602,14 +597,13 @@
   }
 
   async function handleFoodPhoto(event) {
-    const file = event.target.files[0];
+    var file = event.target.files[0];
     if (!file) return;
     try {
-      const base64 = await compressImage(file, 1024, 0.78);
+      var base64 = await compressImage(file, 1024, 0.78);
       state.foodImageBase64 = base64;
       document.getElementById("foodPreviewImg").src = base64;
-      const kb = Math.round((base64.length * 3) / 4 / 1024);
-      document.getElementById("foodPhotoSize").textContent = "Готово (~" + kb + " КБ)";
+      document.getElementById("foodPhotoSize").textContent = "Готово (~" + Math.round((base64.length * 3) / 4 / 1024) + " КБ)";
       document.getElementById("foodPhotoPreview").classList.add("visible");
     } catch (err) {
       alert("Не удалось обработать фото.");
@@ -623,20 +617,20 @@
   }
 
   async function handleEquipmentPhoto(event) {
-    const file = event.target.files[0];
+    var file = event.target.files[0];
     if (!file) return;
-    const statusEl = document.getElementById("scanStatus");
+    var statusEl = document.getElementById("scanStatus");
     statusEl.textContent = "⏳ Распознаю...";
     try {
-      const base64 = await compressImage(file, 900, 0.75);
-      const response = await fetch(API_ENDPOINT, {
+      var base64 = await compressImage(file, 900, 0.75);
+      var res = await fetch(API_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "scan_equipment", image_base64: base64 })
       });
-      const data = await response.json();
+      var data = await res.json();
       if (data.equipment_name) {
-        const name = data.equipment_name.replace(/[.«»"*]/g, "").trim();
+        var name = data.equipment_name.split(".").join("").split('"').join("").split("*").join("").trim();
         if (!state.equipment.includes(name)) {
           state.equipment.push(name);
           saveState();
@@ -652,3 +646,164 @@
       event.target.value = "";
     }
   }
+
+  function cleanStars(str) {
+    var parts = str.split("**");
+    var out = "";
+    for (var i = 0; i < parts.length; i++) {
+      out += (i % 2 === 1) ? ("<strong>" + parts[i] + "</strong>") : parts[i];
+    }
+    return out.split("*").join("");
+  }
+
+  function formatRecipeHTML(rawText) {
+    if (!rawText) return "";
+    var safe = rawText.split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;");
+    var lines = safe.split("\n");
+    var html = "";
+    var inUl = false;
+    var inOl = false;
+
+    function closeLists() {
+      if (inUl) { html += "</ul>"; inUl = false; }
+      if (inOl) { html += "</ol>"; inOl = false; }
+    }
+
+    lines.forEach(function (line, idx) {
+      var t = line.trim();
+      if (!t) { closeLists(); return; }
+      if (t.indexOf("### ") === 0 || t.indexOf("## ") === 0 || (idx === 0 && t.indexOf("**") === 0)) {
+        closeLists();
+        var title = t.replace(/^#+\s*/, "").split("*").join("");
+        html += "<h3>" + title + "</h3>";
+      } else if (/^[-•*]\s+/.test(t)) {
+        if (inOl) { html += "</ol>"; inOl = false; }
+        if (!inUl) { html += "<ul>"; inUl = true; }
+        html += "<li>" + cleanStars(t.replace(/^[-•*]\s+/, "")) + "</li>";
+      } else if (/^\d+\.\s+/.test(t)) {
+        if (inUl) { html += "</ul>"; inUl = false; }
+        if (!inOl) { html += "<ol>"; inOl = true; }
+        html += "<li>" + cleanStars(t.replace(/^\d+\.\s+/, "")) + "</li>";
+      } else {
+        closeLists();
+        html += "<p>" + cleanStars(t) + "</p>";
+      }
+    });
+    closeLists();
+    return html;
+  }
+
+  async function generateRecipe(isRoulette) {
+    var userQuery = isRoulette ? "" : document.getElementById("foodQuery").value.trim();
+    if (!isRoulette && !userQuery && !state.foodImageBase64) {
+      alert("Напишите продукты, блюдо, добавьте фото или нажмите «🎲 Мне лень думать»!");
+      return;
+    }
+    var genBtn = document.getElementById("generateBtn");
+    var roulBtn = document.getElementById("rouletteBtn");
+    var loader = document.getElementById("loaderBox");
+    var resCard = document.getElementById("resultCard");
+    var michelinBox = document.getElementById("michelinBox");
+    var michelinBtn = document.getElementById("michelinBtn");
+
+    genBtn.disabled = true;
+    roulBtn.disabled = true;
+    loader.classList.add("visible");
+    resCard.classList.remove("visible");
+    michelinBox.classList.remove("visible");
+    michelinBtn.disabled = false;
+    michelinBtn.textContent = "✨ Мишленовская фишка";
+    state.currentMichelin = "";
+
+    var fullEquipment = state.equipment.slice();
+    if (state.cookware.length) fullEquipment.push("Посуда: " + state.cookware.join(", "));
+    if (state.pantry.length) fullEquipment.push("База на полке: " + state.pantry.join(", "));
+
+    try {
+      var res = await fetch(API_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "recipe",
+          query: userQuery,
+          image_base64: isRoulette ? null : state.foodImageBase64,
+          time: state.selectedTime,
+          equipment: fullEquipment
+        })
+      });
+      var data = await res.json();
+      if (!res.ok || !data.recipe) throw new Error(data.error || "Ошибка сервера");
+
+      state.currentRecipe = data.recipe;
+      document.getElementById("recipeOutput").innerHTML = formatRecipeHTML(data.recipe);
+      document.getElementById("resultSub").textContent = state.equipment.length
+        ? "Учтено: " + state.equipment.join(", ")
+        : "Базовая кухня";
+      resCard.classList.add("visible");
+      resCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      alert("Не удалось получить рецепт: " + err.message);
+    } finally {
+      genBtn.disabled = false;
+      roulBtn.disabled = false;
+      loader.classList.remove("visible");
+    }
+  }
+
+  async function getMichelinTip() {
+    if (!state.currentRecipe) return;
+    var btn = document.getElementById("michelinBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ Шеф придумывает фишку...";
+    try {
+      var res = await fetch(API_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "michelin", recipe_text: state.currentRecipe })
+      });
+      var data = await res.json();
+      if (!res.ok || !data.michelin_tip) throw new Error(data.error || "Ошибка получения лайфхака");
+      state.currentMichelin = data.michelin_tip;
+      document.getElementById("michelinText").innerHTML = formatRecipeHTML(data.michelin_tip);
+      document.getElementById("michelinBox").classList.add("visible");
+      btn.textContent = "✨ Фишка открыта";
+    } catch (err) {
+      alert("Ошибка: " + err.message);
+      btn.disabled = false;
+      btn.textContent = "✨ Мишленовская фишка";
+    }
+  }
+
+  function copyRecipe() {
+    if (!state.currentRecipe) return;
+    var cleanText = state.currentRecipe.split("*").join("").replace(/^#+\s*/gm, "");
+    if (state.currentMichelin) {
+      cleanText += "\n\n✨ Мишленовская фишка от НейроШефа:\n" + state.currentMichelin.split("*").join("");
+    }
+    var copyBtn = document.getElementById("copyBtn");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cleanText).then(function () {
+        copyBtn.textContent = "✅ Скопировано!";
+        setTimeout(function () { copyBtn.textContent = "📋 Скопировать"; }, 2000);
+      });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = cleanText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      copyBtn.textContent = "✅ Скопировано!";
+      setTimeout(function () { copyBtn.textContent = "📋 Скопировать"; }, 2000);
+    }
+  }
+
+  loadState();
+  renderChips("equipmentChips", DEFAULT_EQUIPMENT, "equipment");
+  renderChips("cookwareChips", DEFAULT_COOKWARE, "cookware");
+  renderChips("pantryChips", DEFAULT_PANTRY, "pantry");
+  updateProfileSummary();
+</script>
+
+</body>
+</html>
