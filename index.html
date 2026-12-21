@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>НейроШеф — Ресторан дома</title>
+  <script>
+    (function loadVkBridge() {
+      var s = document.createElement("script");
+      s.src = "https://" + "cdn.jsdelivr.net/npm/@vkontakte/vk-bridge/dist/browser.min.js";
+      s.onload = function () {
+        if (window.vkBridge && typeof window.vkBridge.send === "function") {
+          window.vkBridge.send("VKWebAppInit");
+        }
+      };
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     :root {
       --bg: #f4f5f7;
@@ -240,7 +252,6 @@
     }
     .result-card { display: none; }
     .result-card.visible { display: block; }
-    /* Красивое форматирование рецепта вместо сырого текста */
     .recipe-formatted {
       font-size: 14.5px;
       line-height: 1.55;
@@ -318,7 +329,7 @@
 <div class="container">
   <div class="header">
     <h1>НейроШеф — Ресторан дома</h1>
-    <p>Рецепты по фото продуктов и под вашу кухонную технику</p>
+    <p>Рецепты по фото и под вашу технику</p>
   </div>
 
   <div class="tabs">
@@ -330,14 +341,14 @@
   <div class="tab-panel active" id="panelKitchen">
     <div class="card">
       <div class="card-title">Техника на кухне</div>
-      <div class="card-sub">Отметьте приборы, которые у вас есть, или сфоткайте их</div>
+      <div class="card-sub">Отметьте приборы или сфоткайте панель</div>
       <div class="chips-grid" id="equipmentChips"></div>
       <div class="scan-box">
         <button type="button" class="scan-btn" onclick="document.getElementById('eqPhotoInput').click()">
-          📷 Определить технику по фото
+          📷 Определить по фото
         </button>
         <input type="file" id="eqPhotoInput" class="hidden-file" accept="image/*" capture="environment" onchange="handleEquipmentPhoto(event)">
-        <span class="scan-status" id="scanStatus">Распознает модель по панели</span>
+        <span class="scan-status" id="scanStatus">Распознает модель прибора</span>
       </div>
     </div>
 
@@ -349,35 +360,35 @@
 
     <div class="card">
       <div class="card-title">Базовая полка</div>
-      <div class="card-sub">Продукты и специи, которые есть почти всегда</div>
+      <div class="card-sub">Продукты, которые есть почти всегда</div>
       <div class="chips-grid" id="pantryChips"></div>
     </div>
 
-    <button class="save-kitchen-btn" onclick="saveKitchenAndGo()">Сохранить кухню и перейти к рецептам →</button>
+    <button class="save-kitchen-btn" onclick="saveKitchenAndGo()">Сохранить и перейти к рецептам →</button>
   </div>
 
   <!-- ВКЛАДКА 2: ЧТО ПРИГОТОВИТЬ? -->
   <div class="tab-panel" id="panelCook">
     <div class="profile-bar">
-      <span id="profileSummary"><strong>Активный профиль:</strong> не настроен</span>
+      <span id="profileSummary"><strong>Профиль:</strong> не настроен</span>
       <button class="link-btn" onclick="switchTab('kitchen')">Изменить</button>
     </div>
 
     <div class="card">
       <div class="card-title">Из чего готовим или что хочется?</div>
-      <div class="card-sub">Напишите продукты, название блюда или нажмите 📷 для фото</div>
+      <div class="card-sub">Напишите продукты, блюдо или нажмите 📷</div>
 
       <div class="input-wrapper">
-        <input type="text" id="foodQuery" class="prompt-input" placeholder="Например: курица, рис или плов...">
-        <button type="button" class="cam-icon-btn" title="Сфотографировать продукты" onclick="document.getElementById('foodPhotoInput').click()">📷</button>
+        <input type="text" id="foodQuery" class="prompt-input" placeholder="Курица, рис, плов или фото...">
+        <button type="button" class="cam-icon-btn" title="Фото продуктов" onclick="document.getElementById('foodPhotoInput').click()">📷</button>
         <input type="file" id="foodPhotoInput" class="hidden-file" accept="image/*" capture="environment" onchange="handleFoodPhoto(event)">
       </div>
 
       <div class="photo-preview-box" id="foodPhotoPreview">
-        <img id="foodPreviewImg" src="" alt="Фото продуктов">
+        <img id="foodPreviewImg" src="" alt="Превью">
         <div class="photo-preview-info">
           <strong>Фото прикреплено</strong><br>
-          <span id="foodPhotoSize">Сжато для быстрой отправки</span>
+          <span id="foodPhotoSize">Сжато для отправки</span>
         </div>
         <button type="button" class="photo-remove-btn" onclick="clearFoodPhoto()">✕</button>
       </div>
@@ -392,7 +403,7 @@
 
     <div class="card">
       <div class="card-title">Сколько есть времени и сил?</div>
-      <div class="card-sub">Шеф подстроит сложность под ваше состояние</div>
+      <div class="card-sub">Подстроим сложность под ваше состояние</div>
 
       <div class="time-grid">
         <div class="time-btn" data-val="До 15 мин (Турбо-режим: минимум нарезки, максимум скорости)" onclick="selectTime(this)">
@@ -416,13 +427,13 @@
     </div>
 
     <div class="loader" id="loaderBox">
-      👨‍🍳 НейроШеф изучает продукты и подбирает режим техники...
+      👨‍🍳 Подбираю рецепт и режим вашей техники...
     </div>
 
     <div class="card result-card" id="resultCard">
       <div class="card-title">Рецепт от НейроШефа</div>
       <div class="card-sub" id="resultSub">Под вашу технику</div>
-      <div class="recipe-text" id="recipeOutput"></div>
+      <div class="recipe-formatted" id="recipeOutput"></div>
 
       <div class="michelin-box" id="michelinBox">
         <strong>✨ Секрет уровня Мишлен:</strong>
@@ -437,7 +448,6 @@
   </div>
 </div>
 <script>
-  // 1. Инициализация VK Mini Apps (десктопный iframe + Android + iOS)
   (function initVK() {
     try {
       if (window.vkBridge && typeof window.vkBridge.send === "function") {
@@ -453,17 +463,13 @@
         window.parent.postMessage({ type: "VKWebAppInit", data: {} }, "*");
         window.parent.postMessage({ handler: "VKWebAppInit", params: {} }, "*");
       }
-    } catch (e) {
-      console.log("VK init fallback:", e);
-    }
+    } catch (e) {}
   })();
 
-  // 2. Адрес бэкенда Yandex Cloud Functions
   const FUNC_HOST = "functions.yandexcloud.net";
   const FUNC_ID = "d4e0fj4qfhmt80m87oko";
   const API_ENDPOINT = "https://" + FUNC_HOST + "/" + FUNC_ID;
 
-  // 3. Справочники кухни
   const DEFAULT_EQUIPMENT = [
     "Газовая плита", "Электрическая плита", "Индукционная плита",
     "Духовка", "Аэрогриль", "Мультиварка", "Микроволновка",
@@ -518,7 +524,6 @@
     const box = document.getElementById(containerId);
     box.innerHTML = "";
     const allItems = Array.from(new Set([...itemsList, ...state[stateKey]]));
-
     allItems.forEach(item => {
       const chip = document.createElement("div");
       chip.className = "chip" + (state[stateKey].includes(item) ? " selected" : "");
@@ -538,7 +543,7 @@
 
   function updateProfileSummary() {
     const el = document.getElementById("profileSummary");
-    el.innerHTML = "<strong>Активный профиль:</strong> Приборов: " + state.equipment.length +
+    el.innerHTML = "<strong>Профиль:</strong> Приборов: " + state.equipment.length +
       ", посуды: " + state.cookware.length + ", база: " + state.pantry.length;
   }
 
@@ -564,7 +569,6 @@
     state.selectedTime = el.getAttribute("data-val");
   }
 
-  // 4. Сжатие изображений через Canvas
   function compressImage(file, maxSide, quality) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -605,10 +609,10 @@
       state.foodImageBase64 = base64;
       document.getElementById("foodPreviewImg").src = base64;
       const kb = Math.round((base64.length * 3) / 4 / 1024);
-      document.getElementById("foodPhotoSize").textContent = "Готово к отправке (~" + kb + " КБ)";
+      document.getElementById("foodPhotoSize").textContent = "Готово (~" + kb + " КБ)";
       document.getElementById("foodPhotoPreview").classList.add("visible");
     } catch (err) {
-      alert("Не удалось обработать фото. Попробуйте другой снимок.");
+      alert("Не удалось обработать фото.");
     }
   }
 
@@ -622,17 +626,13 @@
     const file = event.target.files[0];
     if (!file) return;
     const statusEl = document.getElementById("scanStatus");
-    statusEl.textContent = "⏳ Распознаю прибор...";
-
+    statusEl.textContent = "⏳ Распознаю...";
     try {
       const base64 = await compressImage(file, 900, 0.75);
       const response = await fetch(API_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "scan_equipment",
-          image_base64: base64
-        })
+        body: JSON.stringify({ action: "scan_equipment", image_base64: base64 })
       });
       const data = await response.json();
       if (data.equipment_name) {
@@ -642,207 +642,13 @@
           saveState();
           renderChips("equipmentChips", DEFAULT_EQUIPMENT, "equipment");
         }
-        statusEl.textContent = "✅ Добавлено: " + name;
+        statusEl.textContent = "✅ " + name;
       } else {
-        statusEl.textContent = "Не удалось распознать, отметьте вручную";
+        statusEl.textContent = "Отметьте вручную";
       }
     } catch (e) {
-      statusEl.textContent = "Ошибка связи при сканировании";
+      statusEl.textContent = "Ошибка сканирования";
     } finally {
       event.target.value = "";
     }
   }
-  // 5. Превращение текста нейросети в аккуратную HTML-вёрстку без звёздочек
-  function formatRecipeHTML(rawText) {
-    if (!rawText) return "";
-    let safe = rawText
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-
-    const lines = safe.split("\n");
-    let html = "";
-    let inUl = false;
-    let inOl = false;
-
-    function closeLists() {
-      if (inUl) { html += "</ul>"; inUl = false; }
-      if (inOl) { html += "</ol>"; inOl = false; }
-    }
-
-    function inlineFormat(str) {
-      return str
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\*(.+?)\*/g, "<em>$1</em>");
-    }
-
-    lines.forEach((line, idx) => {
-      const trimmed = line.trim();
-      if (!trimmed) {
-        closeLists();
-        return;
-      }
-
-      if (trimmed.startsWith("### ") || trimmed.startsWith("## ") || (idx === 0 && trimmed.startsWith("**"))) {
-        closeLists();
-        const cleanTitle = trimmed.replace(/^#+\s*/, "").replace(/\*\*/g, "");
-        html += "<h3>" + cleanTitle + "</h3>";
-      } else if (/^[-•*]\s+/.test(trimmed)) {
-        if (inOl) { html += "</ol>"; inOl = false; }
-        if (!inUl) { html += "<ul>"; inUl = true; }
-        const itemText = trimmed.replace(/^[-•*]\s+/, "");
-        html += "<li>" + inlineFormat(itemText) + "</li>";
-      } else if (/^\d+\.\s+/.test(trimmed)) {
-        if (inUl) { html += "</ul>"; inUl = false; }
-        if (!inOl) { html += "<ol>"; inOl = true; }
-        const stepText = trimmed.replace(/^\d+\.\s+/, "");
-        html += "<li>" + inlineFormat(stepText) + "</li>";
-      } else {
-        closeLists();
-        html += "<p>" + inlineFormat(trimmed) + "</p>";
-      }
-    });
-
-    closeLists();
-    return html;
-  }
-
-  // 6. Генерация основного рецепта
-  async function generateRecipe(isRoulette) {
-    const queryInput = document.getElementById("foodQuery");
-    const userQuery = isRoulette ? "" : queryInput.value.trim();
-
-    if (!isRoulette && !userQuery && !state.foodImageBase64) {
-      alert("Напишите продукты, название блюда, добавьте фото или нажмите «🎲 Мне лень думать»!");
-      return;
-    }
-
-    const genBtn = document.getElementById("generateBtn");
-    const roulBtn = document.getElementById("rouletteBtn");
-    const loader = document.getElementById("loaderBox");
-    const resCard = document.getElementById("resultCard");
-    const michelinBox = document.getElementById("michelinBox");
-    const michelinBtn = document.getElementById("michelinBtn");
-    const outputEl = document.getElementById("recipeOutput");
-
-    genBtn.disabled = true;
-    roulBtn.disabled = true;
-    loader.classList.add("visible");
-    resCard.classList.remove("visible");
-    michelinBox.classList.remove("visible");
-    michelinBtn.disabled = false;
-    michelinBtn.textContent = "✨ Мишленовская фишка";
-    state.currentMichelin = "";
-
-    const fullEquipment = [
-      ...state.equipment,
-      ...(state.cookware.length ? ["Посуда: " + state.cookware.join(", ")] : []),
-      ...(state.pantry.length ? ["База на полке: " + state.pantry.join(", ")] : [])
-    ];
-
-    try {
-      const response = await fetch(API_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "recipe",
-          query: userQuery,
-          image_base64: isRoulette ? null : state.foodImageBase64,
-          time: state.selectedTime,
-          equipment: fullEquipment
-        })
-      });
-
-      const data = await response.json();
-      if (!response.ok || !data.recipe) {
-        throw new Error(data.error || "Ошибка сервера");
-      }
-
-      state.currentRecipe = data.recipe;
-      outputEl.className = "recipe-formatted";
-      outputEl.innerHTML = formatRecipeHTML(data.recipe);
-      document.getElementById("resultSub").textContent = state.equipment.length
-        ? "Учтено: " + state.equipment.join(", ")
-        : "Базовая кухня";
-      resCard.classList.add("visible");
-      resCard.scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch (err) {
-      alert("Не удалось получить рецепт: " + err.message);
-    } finally {
-      genBtn.disabled = false;
-      roulBtn.disabled = false;
-      loader.classList.remove("visible");
-    }
-  }
-
-  // 7. Скрытая «Мишленовская фишка»
-  async function getMichelinTip() {
-    if (!state.currentRecipe) return;
-    const btn = document.getElementById("michelinBtn");
-    const box = document.getElementById("michelinBox");
-    const textEl = document.getElementById("michelinText");
-
-    btn.disabled = true;
-    btn.textContent = "⏳ Шеф придумывает фишку...";
-
-    try {
-      const response = await fetch(API_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "michelin",
-          recipe_text: state.currentRecipe
-        })
-      });
-      const data = await response.json();
-      if (!response.ok || !data.michelin_tip) {
-        throw new Error(data.error || "Ошибка получения лайфхака");
-      }
-      state.currentMichelin = data.michelin_tip;
-      textEl.innerHTML = formatRecipeHTML(data.michelin_tip);
-      box.classList.add("visible");
-      btn.textContent = "✨ Фишка открыта";
-    } catch (err) {
-      alert("Ошибка: " + err.message);
-      btn.disabled = false;
-      btn.textContent = "✨ Мишленовская фишка";
-    }
-  }
-
-  // 8. Копирование чистого текста рецепта без символов разметки
-  function copyRecipe() {
-    if (!state.currentRecipe) return;
-    let cleanText = state.currentRecipe.replace(/\*\*/g, "").replace(/^#+\s*/gm, "");
-    if (state.currentMichelin) {
-      const cleanTip = state.currentMichelin.replace(/\*\*/g, "");
-      cleanText += "\n\n✨ Мишленовская фишка от НейроШефа:\n" + cleanTip;
-    }
-
-    const copyBtn = document.getElementById("copyBtn");
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(cleanText).then(() => {
-        copyBtn.textContent = "✅ Скопировано!";
-        setTimeout(() => { copyBtn.textContent = "📋 Скопировать"; }, 2000);
-      });
-    } else {
-      const ta = document.createElement("textarea");
-      ta.value = cleanText;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      copyBtn.textContent = "✅ Скопировано!";
-      setTimeout(() => { copyBtn.textContent = "📋 Скопировать"; }, 2000);
-    }
-  }
-
-  // Запуск интерфейса
-  loadState();
-  renderChips("equipmentChips", DEFAULT_EQUIPMENT, "equipment");
-  renderChips("cookwareChips", DEFAULT_COOKWARE, "cookware");
-  renderChips("pantryChips", DEFAULT_PANTRY, "pantry");
-  updateProfileSummary();
-</script>
-
-</body>
-</html>
