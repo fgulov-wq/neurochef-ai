@@ -774,27 +774,48 @@
     }
   }
 
-  function copyRecipe() {
+   function copyRecipe() {
     if (!state.currentRecipe) return;
     var cleanText = state.currentRecipe.split("*").join("").replace(/^#+\s*/gm, "");
     if (state.currentMichelin) {
       cleanText += "\n\n✨ Мишленовская фишка от НейроШефа:\n" + state.currentMichelin.split("*").join("");
     }
+
     var copyBtn = document.getElementById("copyBtn");
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(cleanText).then(function () {
-        copyBtn.textContent = "✅ Скопировано!";
-        setTimeout(function () { copyBtn.textContent = "📋 Скопировать"; }, 2000);
-      });
-    } else {
-      var ta = document.createElement("textarea");
-      ta.value = cleanText;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
+    function showCopied() {
       copyBtn.textContent = "✅ Скопировано!";
       setTimeout(function () { copyBtn.textContent = "📋 Скопировать"; }, 2000);
+    }
+
+    // 1. Нативный метод ВКонтакте (работает и на десктопе, и в мобильном ВК)
+    try {
+      if (window.vkBridge && typeof window.vkBridge.send === "function") {
+        window.vkBridge.send("VKWebAppCopyText", { text: cleanText });
+      }
+    } catch (e) {}
+
+    // 2. Классический метод через textarea (не блокируется политикой iframe)
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = cleanText;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (ok) {
+        showCopied();
+        return;
+      }
+    } catch (e) {}
+
+    // 3. Современный Clipboard API с перехватом ошибки
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cleanText).then(showCopied).catch(function () {
+        alert("Не удалось скопировать автоматически. Выделите текст рецепта вручную.");
+      });
     }
   }
 
